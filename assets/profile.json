@@ -117,5 +117,31 @@
     "Integrations / Automation",
     "GoHighLevel (GHL) Development & Automation",
     "Combination of Services"
-  ]
+  ],
+  "resume": {
+    "roles": [
+      [
+        "Dropship",
+        "SEO Specialist & GoHighLevel Developer",
+        "Mar – Dec 2026"
+      ],
+      [
+        "Pagecents",
+        "WordPress Developer",
+        "Aug 2025 – Mar 2026"
+      ],
+      [
+        "Miniclean",
+        "Full Stack Developer Intern",
+        "May – Jun 2025"
+      ],
+      [
+        "Tasty Media",
+        "Social Media Manager",
+        "Jan – Oct 2024"
+      ]
+    ],
+    "degree": "BS in Computer Science, summa cum laude",
+    "school": "University of Mindanao · 2026"
+  }
 }

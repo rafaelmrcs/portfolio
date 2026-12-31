@@ -19,7 +19,7 @@ The entrance uses [Andre Moura’s museum footage](https://www.pexels.com/video/
 The photographs are illustrative. [Unsplash license](https://unsplash.com/license/). Exhibit photo sources in presentation order follow.
 
 1. [Photo 1](https://images.unsplash.com/photo-1692910122874-01a2336edee7)
-2. [Project SmallTalk homepage photograph](https://projectsmalltalk.com/wp-content/uploads/2026/01/pexels-photo-3755514-3755514-scaled-1.avif) from Pexels.
+2. [Mother and Kids Reading a Book](https://www.pexels.com/photo/mother-and-kids-reading-a-book-5951842/) from Pexels.
 3. [Photo 3](https://images.unsplash.com/photo-1558494949-ef010cbdcc31)
 4. [Photo 4](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b)
 5. [Photo 5](https://images.unsplash.com/photo-1578575437130-527eed3abbec)
@@ -36,3 +36,9 @@ The study, books, pen and desk images are reused from the heritage-estate projec
 ## One-page view
 
 Open [the one-page portfolio](http://127.0.0.1:4175/?view=portfolio) or use the header switch. The default route fades into the exhibition. The one-page view loads the same projects.json and assets/profile.json without loading the film or initializing the camera. Use ?view=portfolio#work to link directly to the project grid.
+
+## Résumé and featured work
+
+Use #resume to open the résumé card directly in the exhibition. Its experience and education text comes from the resume field in assets/profile.json. Update that field when replacing assets/resume.pdf. The archive photo comes from the same library image set as the study.
+
+Set featured to true on a project in projects.json to include its photograph in the one-page featured viewer. The grid and list share the same category filters.

@@ -9,7 +9,7 @@ if (classic) {
   $("header").classList.add("dark");
   $("#home").setAttribute("aria-label", "Back to top");
   $(".switch").href = "./";
-  $(".switch").textContent = "Exhibition ↗";
+  $(".switch").textContent = "Exhibition";
   $(".switch").insertAdjacentHTML(
     "beforebegin",
     '<div class="shortcuts"><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#testimonials">Client notes</a><a href="#contact">Contact</a></div>',
@@ -33,6 +33,16 @@ const sections = [
     room: "The study",
     photo: "assets/study.webp",
   },
+  ...(classic
+    ? []
+    : [
+        {
+          id: "resume",
+          label: "Résumé",
+          room: "The archive",
+          photo: "assets/resume-library.webp",
+        },
+      ]),
   {
     id: "services",
     label: "Services",
@@ -61,31 +71,43 @@ const caseLink = (id, label) => {
     ? label
     : `<button data-study="${i}" aria-haspopup="dialog">${label}</button>`;
 };
+const linkMark = classic ? "" : " ↗";
 const special = {
   about: `
  <div class="author"><img src="${profile.about.portrait}" alt="Rafael Mercado" loading="lazy">
  <div><h2>About me</h2><span>Based in ${profile.about.location}.<br>Working remotely.</span></div></div>
  <div class="bio">${profile.about.paragraphs.map((text) => `<p>${text.replace(/\[([^\]]+)\]\(([\w-]+)\)/g, (_, label, id) => caseLink(id, label))}</p>`).join("")}
  <details class="tools"><summary>Tools I use</summary><dl>${profile.tools.map(([group, , tools]) => `<dt>${group}</dt><dd>${tools.join(", ")}</dd>`).join("")}</dl></details>
- <div class="links"><a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a><button data-go="contact">Contact me</button></div></div>
+ <div class="links">${classic ? '<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé</a>' : '<button data-go="resume">Résumé →</button>'}<button data-go="contact">Contact me</button></div></div>
 `,
+  resume: `<section class="cv-card" aria-labelledby="cv-title">
+  <div class="cv-cover">
+   <small>Rafael L. Mercado</small><h2 id="cv-title">Résumé</h2>
+   <p>Full-stack development, technical SEO and GoHighLevel</p>
+   <div class="cv-actions"><a href="assets/resume.pdf" target="_blank" rel="noopener">View PDF ↗</a><a href="assets/resume.pdf" download="Rafael-Mercado-Resume.pdf">Download ↓</a></div>
+  </div>
+  <div class="cv-history"><h3>Experience</h3>
+   <ol>${profile.resume.roles.map(([company, role, dates]) => `<li><div>${role}<span>${company}</span></div><time>${dates}</time></li>`).join("")}</ol>
+   <h3>Education</h3><p>${profile.resume.degree}<br><span>${profile.resume.school}</span></p>
+  </div>
+ </section>`,
   services: `<div class="copy"><small>Services</small><h2>How I can <i>help</i></h2>
  ${profile.services.map(([name, text], j) => `<details name="service" ${j === 0 ? "open" : ""}><summary><em>${number(j)}</em>${name}</summary><p>${text}</p></details>`).join("")}</div>
  <div class="side process"><small>How I work</small><ol>${profile.process.map(([name, text], j) => `<li><span>${number(j)}</span><h3>${name}</h3><p>${text}</p></li>`).join("")}</ol></div>`,
   testimonials: `<div class="copy"><small>The guestbook</small><h2>Client <i>notes</i></h2>
- <div class="signatures">${profile.quotes.map(([, n], i) => `<button data-page="${i}"><em>${number(i)}</em>${n}<span aria-hidden="true">→</span></button>`).join("")}</div></div>
+ <div class="signatures">${profile.quotes.map(([, n], i) => `<button data-page="${i}"><em>${number(i)}</em>${n}${classic ? "" : '<span aria-hidden="true">→</span>'}</button>`).join("")}</div></div>
  <div class="side guestbook"><div class="notes" aria-live="polite">${profile.quotes.map(([q, n, topic], j) => `<figure ${j ? "hidden" : ""}><small>${topic}</small><p>${q}</p><figcaption>${n}</figcaption></figure>`).join("")}
  </div><div class="pages"><button aria-label="Previous testimonial">←</button><small></small><button aria-label="Next testimonial">→</button></div></div>`,
   contact: `<div class="copy"><small>Contact</small><h2>Let’s work <i>together</i></h2>
  <p>Tell me about your project and when you’d like to launch. I’ll reply within 24 hours.</p>
- <a class="email" href="mailto:rafaellmrcs@gmail.com">rafaellmrcs@gmail.com ↗</a>
+ <a class="email" href="mailto:rafaellmrcs@gmail.com">rafaellmrcs@gmail.com${linkMark}</a>
  <span class="location">Asia/Davao · UTC+8</span>
- <div class="links"><a href="https://www.linkedin.com/in/rafael-mercado-5539b326b/">LinkedIn ↗</a><a href="https://www.facebook.com/fraeel/">Facebook ↗</a></div></div>
+ <div class="links"><a href="https://www.linkedin.com/in/rafael-mercado-5539b326b/">LinkedIn${linkMark}</a><a href="https://www.facebook.com/fraeel/">Facebook${linkMark}</a></div></div>
  <form class="side"><small>Project inquiry</small><div class="pair"><label>Name<input name="name" autocomplete="name" placeholder="Your name" maxlength="100" required></label>
  <label>Email<input type="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="250" required></label></div>
  <label>What do you need?<select required name="service"><option value="">Select a service</option>${profile.options.map((o) => `<option>${o}</option>`).join("")}</select></label>
  <label>Message<textarea name="message" placeholder="Project details and timeline" rows="3" maxlength="5000" required></textarea></label>
- <button>Send inquiry ↗</button><p role="status"></p></form>`,
+ <button>Send inquiry${linkMark}</button><p role="status"></p></form>`,
 };
 function presentation(p, i) {
   if (special[p.id]) return special[p.id];
@@ -95,8 +117,8 @@ function presentation(p, i) {
  <p>${p.description}</p>
  ${p.work.length ? `<h4>My contribution</h4><p>${p.work.join(" ")}</p>` : ""}
  ${p.details.Outcome ? `<h4>Result</h4><p>${p.details.Outcome}</p>` : ""}
- <div class="links"><button data-study="${i}">Full case study</button><a href="${p.url}" target="_blank" rel="noopener">Visit website ↗</a></div>
- </div><div class="side"><button class="shot" data-study="${i}"><img loading="lazy" decoding="async" src="${p.preview}" alt="${p.alt}"></button>
+ <div class="links"><button data-study="${i}">Full case study</button><a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>
+ </div><div class="side"><button class="shot" data-study="${i}"><img loading="lazy" decoding="async" src="${p.preview}" width="1440" height="${p.previewHeight ?? 1100}" alt="${p.alt}"></button>
  <p class="caption">${p.details.Stack || p.title}</p></div>`;
 }
 const filters = `<div class="filters">${Object.entries({
@@ -119,35 +141,107 @@ function portfolioPage() {
   const work = projects
     .map(
       (p, i) => `<button class="work" data-study="${i}" aria-haspopup="dialog">
- <span class="preview"><img loading="${i < 2 ? "eager" : "lazy"}" decoding="async" src="${p.preview}" alt="${p.alt}"></span>
+ <span class="preview"><img loading="${i < 2 ? "eager" : "lazy"}" decoding="async" src="${p.preview}" width="1440" height="${p.previewHeight ?? 1100}" alt="${p.alt}"></span>
  <span class="work-title">${p.label}</span>
  <span class="tags">${p.tags.join(" · ")}</span>
- <span class="summary">${p.summary}</span>
- <span class="open-work" aria-hidden="true">↗</span></button>`,
+ <span class="summary">${p.summary}</span></button>`,
     )
     .join("");
   return `<section class="masthead" id="top">
- <div class="byline"><span>Full-stack developer</span><span>${profile.about.location} &nbsp; <time id="local"></time></span></div>
+ <div class="introduction">
+ <small>Full-stack developer</small>
  <h1>Rafael <i>Mercado</i></h1>
- <div class="intro-line"><p>I build websites and web apps, work on technical SEO, and connect forms and bookings to GoHighLevel.</p>
- <div class="actions"><a href="#work">View work ↓</a><a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></div></div>
+ <p>I build websites and web apps, improve search visibility with technical SEO, and automate lead follow-up in GoHighLevel.</p>
+ <div class="actions"><a href="#work">Explore work</a><a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
+ <div class="byline">${profile.about.location} <time id="local"></time></div>
+ </div>
+ <section class="spotlight" aria-label="Featured projects" aria-roledescription="carousel">
+ <button class="feature-image" aria-haspopup="dialog"><img alt="" fetchpriority="high"></button>
+ <div class="feature-bar"><button class="feature-name" aria-live="polite" aria-haspopup="dialog"></button>
+ <div class="feature-controls"><button aria-label="Previous project" data-step="-1">←</button><span></span><button aria-label="Next project" data-step="1">→</button></div></div>
  </section>
- <section id="work"><div class="work-head"><h2>Selected work</h2>${filters}</div>
- <div class="works">${work}</div></section>
+ </section>
+ <section id="work"><div class="work-head"><h2>Selected <i>work</i></h2>
+ <div class="view-options" role="group" aria-label="Project layout">
+ <button data-layout="grid" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h5v5H1zM10 1h5v5h-5zM1 10h5v5H1zM10 10h5v5h-5z"/></svg>Grid</button>
+ <button data-layout="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14M1 8h14M1 14h14"/></svg>List</button></div></div>
+ ${filters}<div class="works" data-layout-mode="grid">${work}</div></section>
  ${section("about")}
  ${section("services")}${section("testimonials")}${section("contact")}
- <footer><span>© Rafael Mercado</span><a href="#top">Back to top ↑</a></footer>`;
+ <footer><span>© Rafael Mercado</span><a href="#top">Back to top</a></footer>`;
 }
 $("#chapters").innerHTML = classic
   ? portfolioPage()
   : tour
       .map(
         (p, i) => `<div class="path" aria-hidden="true"></div>
- <article id="${p.id}" tabindex="-1">${presentation(p, i)}
- <button class="next" data-next="${i + 1}">${tour[i + 1] ? "Next · " + tour[i + 1].label + " ↓" : "Back to entrance ↑"}</button></article>`,
+ <div class="stop"><article id="${p.id}" tabindex="-1">${presentation(p, i)}
+ <button class="next" data-next="${i + 1}">${tour[i + 1] ? "Next · " + tour[i + 1].label + " ↓" : "Back to entrance ↑"}</button></article></div>`,
       )
       .join("");
+function setupPortfolio() {
+  const gallery = $(".spotlight");
+  const featured = projects
+    .map((p, i) => i)
+    .filter((i) => projects[i].featured);
+  if (!featured.length && projects.length) featured.push(0);
+  const frame = $(".feature-image"),
+    image = frame.querySelector("img"),
+    name = $(".feature-name");
+  let current = 0;
+  function move(step) {
+    current = (current + step + featured.length) % featured.length;
+    const i = featured[current],
+      p = projects[i];
+    name.dataset.study = frame.dataset.study = i;
+    name.textContent = p.label;
+    frame.setAttribute("aria-label", "Open " + p.label + " case study");
+    image.style.objectPosition = (p.focusX ?? 0.5) * 100 + "% center";
+    image.src = p.photo;
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = p.preview;
+    };
+    $(".feature-controls span").textContent =
+      number(current) + " / " + number(featured.length - 1);
+  }
+  gallery.hidden = !featured.length;
+  $(".feature-controls").hidden = featured.length < 2;
+  if (featured.length) move(0);
+  for (const b of all("[data-step]"))
+    b.onclick = () => move(Number(b.dataset.step));
+  gallery.onkeydown = (e) => {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      move(e.key === "ArrowRight" ? 1 : -1);
+    }
+  };
+  let touch;
+  frame.ontouchstart = (e) => {
+    touch = e.touches[0];
+  };
+  frame.ontouchend = (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    if (
+      Math.abs(dx) > 45 &&
+      Math.abs(dx) > Math.abs(e.changedTouches[0].clientY - touch.clientY) * 1.5
+    ) {
+      if (e.cancelable) e.preventDefault();
+      move(dx < 0 ? 1 : -1);
+    }
+    touch = null;
+  };
+  for (const b of all("[data-layout]"))
+    b.onclick = () => {
+      $(".works").dataset.layoutMode = b.dataset.layout;
+      all("[data-layout]").forEach((el) =>
+        el.setAttribute("aria-pressed", el === b),
+      );
+    };
+}
 if (classic) {
+  setupPortfolio();
   const time = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Manila",
     hour: "numeric",
@@ -158,7 +252,8 @@ if (classic) {
   setInterval(updateClock, 15000);
 }
 const paths = all(".path"),
-  pages = all("article");
+  pages = all("article"),
+  stops = all(".stop");
 function travel(y, animated = true) {
   modal.close();
   window.scrollTo({
@@ -181,13 +276,13 @@ function study(i) {
  ${Object.entries(p.details)
    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
    .join("")}</dl>
- <a class="link" href="${p.url}" target="_blank" rel="noopener">Visit website ↗</a>`,
+ <a class="link" href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a>`,
   );
 }
 $("#menu").onclick = () => {
   open(
     "Index",
-    `<nav aria-label="Sections"><button data-home>${classic ? "Top" : "Entrance"}</button>${classic ? '<button data-go="work">Work</button>' : ""}${sections.map((p) => `<button data-go="${p.id}">${p.id === "contact" ? "Contact" : p.label}</button>`).join("")}<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé ↗</a></nav><div class="collection"><small>Selected work</small>
+    `<nav aria-label="Sections"><button data-home>${classic ? "Top" : "Entrance"}</button>${classic ? '<button data-go="work">Work</button>' : ""}${sections.map((p) => `<button data-go="${p.id}">${p.id === "contact" ? "Contact" : p.label}</button>`).join("")}${classic ? '<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé</a>' : ""}</nav><div class="collection"><small>Selected work</small>
  ${filters}<div class="entries">
  ${projects.map((p, i) => `<button class="link" data-jump="${i}"><em>${number(i)}</em>${p.label}</button>`).join("")}</div></div>`,
   );
@@ -204,7 +299,12 @@ document.addEventListener("click", (e) => {
   if (d.go) {
     modal.close();
     const section = $("#" + d.go);
-    travel(section.offsetTop - (classic ? $("header").offsetHeight : 0), false);
+    travel(
+      classic
+        ? section.offsetTop - $("header").offsetHeight
+        : section.parentElement.offsetTop,
+      false,
+    );
     requestAnimationFrame(() => section.focus({ preventScroll: true }));
   }
   if (d.jump != null) {
@@ -266,7 +366,7 @@ $("form").onsubmit = async (e) => {
     form.reset();
   } catch {
     status.innerHTML =
-      "Delivery unavailable. <a>Open this inquiry in your email app ↗</a>";
+      `Delivery unavailable. <a>Open this inquiry in your email app${linkMark}</a>`;
     status.querySelector("a").href =
       "mailto:rafaellmrcs@gmail.com?subject=" +
       encodeURIComponent(data.service) +
@@ -281,6 +381,13 @@ const jump = classic ? null : startExhibition();
 if (classic && location.hash) {
   const target = document.getElementById(location.hash.slice(1));
   if (target) target.scrollIntoView({ behavior: "instant" });
+} else if (!classic) {
+  const followExhibit = () => {
+    const index = tour.findIndex(entry => entry.id === location.hash.slice(1));
+    if (index >= 0) travel(stops[index].offsetTop, false);
+  };
+  window.addEventListener("hashchange", followExhibit);
+  if (location.hash) document.fonts.ready.then(followExhibit);
 }
 function startExhibition() {
   function jump(i, animate = false) {
@@ -291,12 +398,12 @@ function startExhibition() {
   }
   function coverPosition(i) {
     const start = paths[i].offsetTop + (i === 0 ? filmDistance : 0);
-    return start + (pages[i].offsetTop - height - start) * 0.94;
+    return start + (stops[i].offsetTop - height - start) * 0.94;
   }
   function read(i) {
-    travel(pages[i].offsetTop);
+    travel(stops[i].offsetTop);
     const focus = () => {
-      if (Math.abs(scrollY - pages[i].offsetTop) < 2)
+      if (Math.abs(scrollY - stops[i].offsetTop) < 2)
         pages[i].focus({ preventScroll: true });
     };
     if (reduce.matches) requestAnimationFrame(focus);
@@ -338,7 +445,7 @@ function startExhibition() {
       .then((buf) => {
         const view = new DataView(buf),
           parts = [];
-        for (let cursor = 0; cursor < buf.byteLength;) {
+        for (let cursor = 0; cursor < buf.byteLength; ) {
           const size = view.getUint32(cursor, true);
           cursor += 4;
           parts.push(
@@ -427,21 +534,33 @@ function startExhibition() {
     offsets = [],
     scene = -1,
     pos = scrollY;
+  let bounds = [];
   function layout() {
     width = stage.clientWidth;
     height = stage.clientHeight;
     const dpr = Math.min(devicePixelRatio, phone ? 1.7 : 1.3, 1920 / width);
-    canvas.width = Math.round(width * dpr);
-    canvas.height = Math.round(height * dpr);
+    if (
+      canvas.width !== Math.round(width * dpr) ||
+      canvas.height !== Math.round(height * dpr)
+    ) {
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     offsets = paths.map((p) => p.offsetTop);
+    bounds = stops.map((stop) => {
+      const top = stop.offsetTop;
+      return { top, last: top + Math.max(0, stop.offsetHeight - height) };
+    });
     filmDistance = reduce.matches
       ? 0
       : paths[0].offsetHeight - paths[1].offsetHeight;
     range = document.documentElement.scrollHeight - innerHeight;
     schedule();
   }
-  new ResizeObserver(layout).observe($("#chapters"));
+  // Recalculate the reading range when an accordion or image changes height.
+  const measure = new ResizeObserver(layout);
+  stops.forEach((stop) => measure.observe(stop));
   window.addEventListener("resize", layout);
   reduce.addEventListener("change", layout);
   function schedule() {
@@ -458,27 +577,25 @@ function startExhibition() {
     el.style.opacity = opacity;
     el.inert = !enabled;
   }
-  // Pin the first and last viewport of a page during the dissolve.
-  // Any content between them scrolls normally, including expanded panels.
+  // Pages follow native scrolling. Only the backdrop and text opacity dissolve.
   function dissolve(y) {
     let paper = 0;
-    for (const page of pages) {
-      const top = page.offsetTop;
-      const last = Math.max(top, top + page.offsetHeight - height);
-      const shift = y - cl(y, top, last);
-      const depth = Math.abs(shift) / height;
+    for (const [j, page] of pages.entries()) {
+      const { top, last } = bounds[j];
+      const distance = Math.max(top - y, y - last, 0) / height;
+      const background = reduce.matches
+        ? +(distance < 0.5)
+        : 1 - smooth((distance - 0.2) / 0.52);
+      paper = Math.max(paper, background);
       const alpha = reduce.matches
-        ? +(depth < 0.5)
-        : 1 - smooth((depth - 0.14) / 0.76);
+        ? background
+        : 1 - smooth((distance - 0.03) / 0.42);
       if (!alpha && page.style.visibility === "hidden") continue;
       page.style.visibility = alpha ? "visible" : "hidden";
-      page.style.transform =
-        alpha && shift ? "translateY(" + shift + "px)" : "";
       page.style.opacity = alpha;
       page.style.pointerEvents = alpha > 0.6 ? "auto" : "none";
-      page.style.setProperty("--detail", smooth((alpha - 0.58) / 0.42));
-      paper = Math.max(paper, alpha);
     }
+    stage.style.setProperty("--paper", paper);
     return paper;
   }
   function render(now) {
@@ -503,11 +620,15 @@ function startExhibition() {
       $("#cover small").textContent = caption(i);
       $("#cover h2").textContent = tour[i].label;
       $("#view").innerHTML =
-        (tour[i].room ? "Explore" : "View project") + " <span>↓</span>";
+        (tour[i].id === "resume"
+          ? "View résumé"
+          : tour[i].room
+            ? "Explore"
+            : "View project") + " <span>↓</span>";
     }
     const start = offsets[i] + (i ? 0 : filmDistance);
     const t = cl(
-      (pos - start) / Math.max(1, pages[i].offsetTop - start - height),
+      (pos - start) / Math.max(1, bounds[i].top - start - height),
     );
     const approach = reduce.matches ? 1 : cl(pos / filmDistance);
     const intro = reduce.matches
@@ -516,7 +637,7 @@ function startExhibition() {
     const zoom = reduce.matches ? 1 - intro : smooth((t - 0.04) / 0.74);
     const title = reduce.matches ? 1 - intro : smooth((t - 0.68) / 0.18);
     const paper = dissolve(y);
-    const lettering = 1 - smooth(paper / 0.42);
+    const lettering = 1 - smooth(paper / 0.38);
     const reading = paper > 0.3;
     const discovery = reduce.matches
       ? 0
@@ -526,7 +647,7 @@ function startExhibition() {
       discovery * lettering,
       discovery * lettering > 0.4 && y >= offsets[i] - height * 0.25,
     );
-    const dark = paper > 0.55;
+    const dark = paper > 0.45;
     $("header").classList.toggle("dark", dark);
     $("#progress").style.transform = "scaleX(" + cl(y / range) + ")";
     show($("#intro"), intro, intro > 0.45);
@@ -535,6 +656,12 @@ function startExhibition() {
       "--shade",
       0.28 + 0.72 * Math.max(title, intro, discovery * 0.65),
     );
+    // Behind a fully opaque page the camera is invisible. Warm the next wall instead.
+    if (paper === 1) {
+      const nextBase = i - (i % 3) + 3;
+      if (tour[nextBase]) image(tour[nextBase].photo);
+      return;
+    }
     const frame = approach * end;
     direction = frame < current ? -1 : frame > current ? 1 : direction;
     current = frame;
@@ -641,6 +768,9 @@ function startExhibition() {
         hit.onclick = () => travel(coverPosition(k), k === i);
       }
     });
+    // Keep the adjacent prints available when reversing across a wall boundary.
+    for (let k = base - 3; k < base + 6; k++)
+      if (tour[k]) keep.add(tour[k].photo);
     if (t > 0.48 && tour[base + 3]) {
       keep.add(tour[base + 3].photo);
       image(tour[base + 3].photo);

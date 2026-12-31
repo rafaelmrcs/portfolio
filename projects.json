@@ -33,7 +33,7 @@
     "id": "p2",
     "label": "SmallTalk",
     "title": "Project SmallTalk — Speech and Language Support",
-    "photo": "assets/smalltalk.webp",
+    "photo": "assets/smalltalk-reading.webp",
     "preview": "assets/p2-1440.webp",
     "alt": "Preview of Project SmallTalk website",
     "url": "https://projectsmalltalk.com/",
@@ -58,7 +58,7 @@
     "work": [
       "I connected subscription payments to Twilio so families receive activities automatically after signing up."
     ],
-    "focusX": 0.73
+    "focusX": 0.46
   },
   {
     "id": "p6",
@@ -241,7 +241,8 @@
     },
     "work": [
       "Supported SEO and technical improvements to strengthen high-ticket conversion flow."
-    ]
+    ],
+    "previewHeight": 747
   },
   {
     "id": "p14",
@@ -321,7 +322,8 @@
       "Resources": "Videos, insights and stories",
       "Booking": "Online appointments"
     },
-    "work": []
+    "work": [],
+    "previewHeight": 1080
   },
   {
     "id": "p17",
@@ -347,6 +349,7 @@
       "Marketing": "SEO, social media and performance marketing",
       "Booking": "Strategy call"
     },
-    "work": []
+    "work": [],
+    "previewHeight": 1080
   }
 ]
