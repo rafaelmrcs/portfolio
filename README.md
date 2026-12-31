@@ -1,6 +1,6 @@
 ﻿# Concept 06 — The Cinematic Exhibition
 
-Run `node preview.cjs` in this folder and open [the local tour](http://127.0.0.1:4175/). The JSON and camera frames need an HTTP server. The preview is static. Its contact form provides an email draft when the API is unavailable.
+Run `node preview.cjs` with Node 22 in this folder and open [the local tour](http://127.0.0.1:4175/). The JSON and camera frames need an HTTP server. Both local views forward contact submissions to the live API at www.workwithraf.fyi. Valid submissions send real inquiries. The form offers an email draft if delivery fails.
 
 ## Editing the tour
 
@@ -10,7 +10,7 @@ Edit assets/profile.json for skills, process, services, testimonials and form op
 
 ## Hosting
 
-Use exhibition as the Vercel project root. No frontend build is required. The contact function uses the resend dependency. Set RESEND_API_KEY and TO_EMAIL on Vercel and set FROM_EMAIL to a sender authorized for your domain. Test a real submission after deployment. The local preview never sends email.
+Use the folder containing api/contact.js as the Vercel project root. No frontend build is required. The contact function uses the resend dependency. Set RESEND_API_KEY and TO_EMAIL on Vercel and set FROM_EMAIL to a sender authorized for your domain. Test a real submission after deployment.
 
 ## Media
 

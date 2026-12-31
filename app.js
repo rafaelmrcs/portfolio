@@ -186,22 +186,32 @@ function setupPortfolio() {
     .filter((i) => projects[i].featured);
   if (!featured.length && projects.length) featured.push(0);
   const frame = $(".feature-image"),
-    image = frame.querySelector("img"),
     name = $(".feature-name");
-  let current = 0;
-  function move(step) {
+  let current = 0, request = 0;
+  async function move(step) {
+    const ticket = ++request;
     current = (current + step + featured.length) % featured.length;
     const i = featured[current],
       p = projects[i];
+    // Commit the image, caption and click target together, even on slow swipes.
+    const image = new Image();
+    image.alt = "";
+    image.fetchPriority = "high";
+    image.style.objectPosition = (p.focusX ?? 0.5) * 100 + "% center";
+    image.src = p.photo;
+    try {
+      await image.decode();
+    } catch {
+      if (ticket !== request) return;
+      image.src = p.preview;
+      image.alt = p.alt;
+      await image.decode().catch(() => {});
+    }
+    if (ticket !== request) return;
+    frame.replaceChildren(image);
     name.dataset.study = frame.dataset.study = i;
     name.textContent = p.label;
     frame.setAttribute("aria-label", "Open " + p.label + " case study");
-    image.style.objectPosition = (p.focusX ?? 0.5) * 100 + "% center";
-    image.src = p.photo;
-    image.onerror = () => {
-      image.onerror = null;
-      image.src = p.preview;
-    };
     $(".feature-controls span").textContent =
       number(current) + " / " + number(featured.length - 1);
   }
@@ -423,11 +433,10 @@ function startExhibition() {
   let width = 0,
     height = 0,
     range = 0;
-  const phone = innerWidth / innerHeight <= 0.74,
-    variant = phone ? "phone" : "wide",
-    end = track.length - 1,
+  const portrait = matchMedia("(max-aspect-ratio: 74/100)");
+  let phone = portrait.matches, generation = 0;
+  const end = track.length - 1,
     group = 12;
-  const budget = phone ? 9 : 12;
   function packet(index) {
     if (
       packets.has(index) ||
@@ -437,12 +446,14 @@ function startExhibition() {
     )
       return;
     packets.set(index, null);
+    const version = generation, variant = phone ? "phone" : "wide";
     fetch("film/" + variant + index + ".bin")
       .then((res) => {
         if (!res.ok) throw Error(res.status);
         return res.arrayBuffer();
       })
       .then((buf) => {
+        if (version !== generation) return;
         const view = new DataView(buf),
           parts = [];
         for (let cursor = 0; cursor < buf.byteLength; ) {
@@ -459,6 +470,7 @@ function startExhibition() {
         schedule();
       })
       .catch(() => {
+        if (version !== generation) return;
         failed.add(index);
         $("#notice").textContent = "Connection interrupted · Refresh to retry";
       });
@@ -469,10 +481,12 @@ function startExhibition() {
     const blob = packets.get(Math.floor(index / group))?.[index % group];
     if (!blob) return;
     pending.add(index);
+    const version = generation;
     createImageBitmap(blob)
       .then((bitmap) => {
+        if (version !== generation) return bitmap.close();
         cache.set(index, bitmap);
-        if (cache.size > budget) {
+        if (cache.size > (phone ? 9 : 12)) {
           let far = -1;
           for (const k of cache.keys())
             if (
@@ -485,9 +499,11 @@ function startExhibition() {
         }
       })
       .catch(() => {
+        if (version !== generation) return;
         $("#notice").textContent = "Frame unavailable";
       })
       .finally(() => {
+        if (version !== generation) return;
         pending.delete(index);
         schedule();
       });
@@ -535,7 +551,21 @@ function startExhibition() {
     scene = -1,
     pos = scrollY;
   let bounds = [];
+  let anchor;
   function layout() {
+    const rotated = width && (width > height) !== (stage.clientWidth > stage.clientHeight);
+    // The portrait film is cropped. Never reuse its coordinates or frames after rotation.
+    if (phone !== portrait.matches) {
+      phone = portrait.matches;
+      generation++;
+      for (const bitmap of cache.values()) bitmap.close();
+      cache.clear();
+      packets.clear();
+      pending.clear();
+      failed.clear();
+      shown = -1;
+      pos = scrollY;
+    }
     width = stage.clientWidth;
     height = stage.clientHeight;
     const dpr = Math.min(devicePixelRatio, phone ? 1.7 : 1.3, 1920 / width);
@@ -556,12 +586,27 @@ function startExhibition() {
       ? 0
       : paths[0].offsetHeight - paths[1].offsetHeight;
     range = document.documentElement.scrollHeight - innerHeight;
+    // Rotation changes every preceding chapter's height. Restore the same
+    // part of the film, approach, cover or reading page in the new layout.
+    if (rotated && anchor) {
+      const [from, to] = segment(anchor.index, anchor.part);
+      pos = mix(from, to, anchor.progress);
+      window.scrollTo({ top: pos, behavior: "instant" });
+    }
     schedule();
+  }
+  function segment(index, part) {
+    const { top, last } = bounds[index];
+    if (part === "film") return [0, filmDistance];
+    if (part === "page") return [top, last];
+    if (part === "transition") return [top - height, top];
+    return [index ? offsets[index] - height : filmDistance, top - height];
   }
   // Recalculate the reading range when an accordion or image changes height.
   const measure = new ResizeObserver(layout);
   stops.forEach((stop) => measure.observe(stop));
   window.addEventListener("resize", layout);
+  portrait.addEventListener("change", layout);
   reduce.addEventListener("change", layout);
   function schedule() {
     if (!scheduled) {
@@ -607,9 +652,14 @@ function startExhibition() {
       0,
       offsets.findLastIndex((t) => t <= y + height - 1),
     );
+    const part = y < filmDistance ? "film"
+      : y >= bounds[i].top ? "page"
+      : y >= bounds[i].top - height ? "transition" : "approach";
+    const [from, to] = segment(i, part);
+    anchor = { index: i, part, progress: cl((y - from) / Math.max(1, to - from)) };
     const delta = y - pos;
     pos =
-      reduce.matches || i !== scene || Math.abs(delta) < 0.3
+      reduce.matches || phone || i !== scene || Math.abs(delta) < 0.3
         ? y
         : y - cl(delta, -height * 0.28, height * 0.28) * Math.exp(-dt / 91);
     if (pos !== y) schedule();
@@ -658,8 +708,8 @@ function startExhibition() {
     );
     // Behind a fully opaque page the camera is invisible. Warm the next wall instead.
     if (paper === 1) {
-      const nextBase = i - (i % 3) + 3;
-      if (tour[nextBase]) image(tour[nextBase].photo);
+      for (const k of [i - 1, i, i + 1])
+        if (tour[k]) image(tour[k].photo);
       return;
     }
     const frame = approach * end;
@@ -702,11 +752,11 @@ function startExhibition() {
     );
     // Interpolate camera distance exponentially; keep the chosen print centered as it fills the view.
     const scale = initial * (target / initial) ** zoom * (1 + 0.28 * drift);
-    const origin = mix(
-      phone ? 488 + 21 * smooth(approach) : 480,
-      (previous[0] + previous[2]) / 2,
-      drift * 0.65,
-    );
+    // A narrow viewport can only feature one print. Frame the named exhibit
+    // by the time its caption appears, including when scrolling backwards.
+    const origin = phone
+      ? mix(488 + 21 * smooth(approach), centerX, smooth((approach - 0.54) / 0.21))
+      : mix(480, (previous[0] + previous[2]) / 2, drift * 0.65);
     const pan = smooth(zoom * 2.6);
     const x = cl(
       width / 2 - (mix(origin, centerX, pan) - left) * scale,
@@ -730,7 +780,6 @@ function startExhibition() {
       if (!p) return;
       keep.add(p.photo);
       const photo = image(p.photo);
-      if (!photo) return;
       let w = (d - a) * scale,
         h = (e - c) * scale;
       let X = x + (a - left) * scale,
@@ -738,6 +787,7 @@ function startExhibition() {
       if (X >= width || X + w < 0 || Y >= height || Y + h < 0) return;
       ctx.fillStyle = "#161313";
       ctx.fillRect(X, Y, w, h);
+      if (!photo) return;
       X += w * 0.029;
       Y += h * 0.017;
       w *= 0.942;
