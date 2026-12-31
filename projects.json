@@ -1,0 +1,352 @@
+[
+  {
+    "id": "p1",
+    "label": "Total Car Care",
+    "title": "Total Car Care Website Rebuild",
+    "photo": "assets/art0.webp",
+    "preview": "assets/p1-1440.webp",
+    "alt": "Preview of Total Car Care website",
+    "url": "https://totalcarcare.com/",
+    "featured": true,
+    "categories": [
+      "website",
+      "cms",
+      "seo"
+    ],
+    "tags": [
+      "WordPress",
+      "SEO"
+    ],
+    "summary": "Service pages rebuilt for trust, clarity, and local inquiries.",
+    "description": "A service-based business website focused on improving clarity, trust, and conversion through better layout and structured content.",
+    "details": {
+      "Scope": "Service pages, layout restructuring, performance improvements",
+      "Focus": "Trust-building, service clarity, SEO-ready structure",
+      "Stack": "WordPress, contact forms, reCAPTCHA",
+      "Outcome": "Clearer service presentation and improved user flow for customer inquiries"
+    },
+    "work": [
+      "Reorganized service sections to improve clarity and customer trust."
+    ]
+  },
+  {
+    "id": "p2",
+    "label": "SmallTalk",
+    "title": "Project SmallTalk — Speech and Language Support",
+    "photo": "assets/smalltalk.webp",
+    "preview": "assets/p2-1440.webp",
+    "alt": "Preview of Project SmallTalk website",
+    "url": "https://projectsmalltalk.com/",
+    "featured": true,
+    "categories": [
+      "cms",
+      "automation",
+      "apps"
+    ],
+    "tags": [
+      "WordPress",
+      "SMS subscriptions"
+    ],
+    "summary": "A text-message subscription for families supporting their child’s speech and language development.",
+    "description": "Project SmallTalk sends parents and caregivers short activities by text to help children practice speech and language skills during everyday routines.",
+    "details": {
+      "Scope": "SMS automation, payment integration, user flow",
+      "Focus": "Simple enrollment and regular speech and language activities by text",
+      "Stack": "WordPress, Twilio SMS, Stripe/PayPal, forms, reCAPTCHA",
+      "Outcome": "Fully automated system for content delivery and subscription management"
+    },
+    "work": [
+      "I connected subscription payments to Twilio so families receive activities automatically after signing up."
+    ],
+    "focusX": 0.73
+  },
+  {
+    "id": "p6",
+    "label": "MyTrueIP",
+    "title": "MyTrueIP VPN Tools Platform",
+    "photo": "assets/photo2.webp",
+    "preview": "assets/p6-1440.webp",
+    "alt": "Preview of MyTrueIp website",
+    "url": "https://mytrueip.com/",
+    "featured": false,
+    "categories": [
+      "website",
+      "cms",
+      "automation",
+      "apps"
+    ],
+    "tags": [
+      "WordPress",
+      "VPN Tools"
+    ],
+    "summary": "Privacy tool pages with affiliate flows and Brevo integration.",
+    "description": "A light-theme VPN affiliate and privacy tools platform designed to help users test their connection, understand risks, and compare VPN options.",
+    "details": {
+      "Scope": "Affiliate content, VPN tools, blog structure, automation",
+      "Focus": "Privacy tools, SEO content, affiliate conversion",
+      "Stack": "WordPress, Elementor, VPNAPI, Brevo, affiliate systems",
+      "Outcome": "Useful IP and VPN checks that support trust, traffic, and affiliate recommendations"
+    },
+    "work": [
+      "Added utility pages for proxy checking, DNS leak testing, WebRTC leak detection, browser fingerprinting, speed testing, and IP geolocation lookup.",
+      "Structured blog and affiliate pages around VPN privacy problems users can test directly."
+    ]
+  },
+  {
+    "id": "p9",
+    "label": "NZIL",
+    "title": "NZIL Webflow SEO Support",
+    "photo": "assets/photo3.webp",
+    "preview": "assets/p9-1440.webp",
+    "alt": "Preview of NZIL website",
+    "url": "https://www.nzil.co.nz/",
+    "featured": true,
+    "categories": [
+      "website",
+      "cms",
+      "seo"
+    ],
+    "tags": [
+      "Webflow",
+      "SEO"
+    ],
+    "summary": "Technical SEO and page structure improvements for lead generation.",
+    "description": "A business website for immigration and recruitment services, optimized for search visibility and lead acquisition.",
+    "details": {
+      "Scope": "SEO improvements, technical adjustments",
+      "Focus": "Search rankings, site performance, and content structure",
+      "Stack": "Webflow",
+      "Outcome": "Google Search Console recorded 2.54 million impressions and 6,830 clicks for NZIL in the selected 12-month view.",
+      "Search performance": "0.3% average click-through rate · 18.9 average position"
+    },
+    "work": [
+      "Implemented SEO and technical improvements to boost visibility."
+    ]
+  },
+  {
+    "id": "p10",
+    "label": "Dropship AU",
+    "title": "Dropship AU Content Hub",
+    "photo": "assets/photo4.webp",
+    "preview": "assets/p10-1440.webp",
+    "alt": "Preview of Dropship AU website",
+    "url": "https://www.dropship.net.au/",
+    "featured": false,
+    "categories": [
+      "cms",
+      "seo",
+      "writing"
+    ],
+    "tags": [
+      "Ghost",
+      "SEO"
+    ],
+    "summary": "SEO content and site structure for an e-commerce education brand.",
+    "description": "An e-commerce-focused platform designed to support brand building and acquisition through SEO-driven content.",
+    "details": {
+      "Scope": "SEO optimization, content structure",
+      "Focus": "Traffic acquisition and conversion flow",
+      "Stack": "Ghost",
+      "Outcome": "Improved organic traffic potential and acquisition funnels"
+    },
+    "work": [
+      "Optimized SEO structure for better traffic and customer acquisition."
+    ]
+  },
+  {
+    "id": "p11",
+    "label": "Dropship USA",
+    "title": "Dropship USA Shopify Growth",
+    "photo": "assets/photo5.webp",
+    "preview": "assets/p11-1440.webp",
+    "alt": "Preview of Dropship USA website",
+    "url": "https://dropshipusa.net/",
+    "featured": false,
+    "categories": [
+      "cms",
+      "seo",
+      "writing"
+    ],
+    "tags": [
+      "Shopify",
+      "SEO"
+    ],
+    "summary": "Content and SEO improvements for a dropshipping service site.",
+    "description": "A dropshipping platform targeting US markets, optimized for SEO and growth-focused acquisition strategies.",
+    "details": {
+      "Scope": "SEO improvements, content optimization",
+      "Focus": "Growth, traffic acquisition, and conversion",
+      "Stack": "Shopify",
+      "Outcome": "Enhanced visibility and improved acquisition performance"
+    },
+    "work": [
+      "Improved SEO structure to support growth and conversions."
+    ]
+  },
+  {
+    "id": "p12",
+    "label": "RefinanceRadar",
+    "title": "RefinanceRadar Finance Platform",
+    "photo": "assets/photo6.webp",
+    "preview": "assets/p12-1440.webp",
+    "alt": "Preview of RefinanceRadar website",
+    "url": "https://refinanceradar.com/",
+    "featured": false,
+    "categories": [
+      "website",
+      "cms",
+      "seo"
+    ],
+    "tags": [
+      "WordPress",
+      "SEO"
+    ],
+    "summary": "Mortgage comparison pages with structured SEO and conversion flow.",
+    "description": "A mortgage comparison platform designed to help users evaluate refinancing options through a clear, fast, and conversion-focused experience.",
+    "details": {
+      "Scope": "Landing pages, calculator integration, content structure",
+      "Focus": "Conversion flow, SEO structure, performance",
+      "Stack": "WordPress, Elementor, custom JS, SEO tools",
+      "Outcome": "High-converting layout with SEO-ready structure and fast performance"
+    },
+    "work": [
+      "Built a conversion-focused layout with integrated refinance calculator."
+    ]
+  },
+  {
+    "id": "p13",
+    "label": "Join Ascend",
+    "title": "Join Ascend Technical SEO",
+    "photo": "assets/photo7.webp",
+    "preview": "assets/p13-1440.webp",
+    "alt": "Preview of Join Ascend website",
+    "url": "https://www.joinascend.com.au/",
+    "featured": true,
+    "categories": [
+      "website",
+      "apps",
+      "seo"
+    ],
+    "tags": [
+      "React",
+      "SEO"
+    ],
+    "summary": "Technical optimization for a high-ticket SaaS conversion site.",
+    "description": "A high-ticket business platform built with modern technologies, designed for conversion, scalability, and long-term product growth.",
+    "details": {
+      "Scope": "SEO optimization, technical improvements, conversion support",
+      "Focus": "Search visibility, funnel performance, high-ticket conversion",
+      "Stack": "React, Supabase, Tailwind, SEO tools",
+      "Outcome": "Improved visibility and performance for a high-value sales platform"
+    },
+    "work": [
+      "Supported SEO and technical improvements to strengthen high-ticket conversion flow."
+    ]
+  },
+  {
+    "id": "p14",
+    "label": "AAA Bookkeeping",
+    "title": "AAA Bookkeeping & Business Solutions",
+    "photo": "assets/photo8.webp",
+    "preview": "assets/p14-1440.webp",
+    "alt": "Homepage preview of AAA Bookkeeping & Business Solutions",
+    "url": "https://aaabookkeepingsolutions.com/",
+    "featured": false,
+    "categories": [
+      "website",
+      "cms"
+    ],
+    "tags": [
+      "WordPress",
+      "Elementor"
+    ],
+    "summary": "Bookkeeping and tax services for businesses in Davao.",
+    "description": "Business owners can check what they need to register a company, review tax and bookkeeping services, and request a consultation.",
+    "details": {
+      "Audience": "Business owners in Davao",
+      "Services": "Bookkeeping, tax compliance and registration",
+      "Platform": "WordPress and Elementor",
+      "Inquiry": "Consultation request"
+    },
+    "work": []
+  },
+  {
+    "id": "p15",
+    "label": "Coastline",
+    "title": "Coastline Custom Furnishings",
+    "photo": "assets/photo9.webp",
+    "preview": "assets/p15-1440.webp",
+    "alt": "Homepage preview of Coastline Custom Furnishings",
+    "url": "https://coastlinecustomfurnishings.com/",
+    "featured": false,
+    "categories": [
+      "website",
+      "cms"
+    ],
+    "tags": [
+      "WordPress",
+      "Portfolio"
+    ],
+    "summary": "A custom woodworking gallery for a Lowcountry workshop.",
+    "description": "Homeowners can browse completed pieces and read client reviews before sharing the details of their own project with the workshop.",
+    "details": {
+      "Audience": "Lowcountry homeowners",
+      "Work": "Custom furniture and built-ins",
+      "Platform": "WordPress",
+      "Inquiry": "Start a Project form"
+    },
+    "work": []
+  },
+  {
+    "id": "p16",
+    "label": "Darryl Montgomery",
+    "title": "Darryl Montgomery",
+    "photo": "assets/photo10.webp",
+    "preview": "assets/p16-1440.webp",
+    "alt": "Project cover for Darryl Montgomery",
+    "url": "https://darrylmontgomery.com/",
+    "featured": false,
+    "categories": [
+      "website"
+    ],
+    "tags": [
+      "Coaching",
+      "Booking"
+    ],
+    "summary": "A business coaching site with videos, articles and appointment booking.",
+    "description": "Entrepreneurs can get to know Darryl through his stories and videos, explore his approach to coaching and book an appointment.",
+    "details": {
+      "Audience": "Entrepreneurs and business owners",
+      "Focus": "Business coaching and growth strategy",
+      "Resources": "Videos, insights and stories",
+      "Booking": "Online appointments"
+    },
+    "work": []
+  },
+  {
+    "id": "p17",
+    "label": "StoryWorld Commerce",
+    "title": "StoryWorld Commerce",
+    "photo": "assets/photo11.webp",
+    "preview": "assets/p17-1440.webp",
+    "alt": "Project cover for StoryWorld Commerce",
+    "url": "https://storyworldcommerce.com/",
+    "featured": false,
+    "categories": [
+      "website"
+    ],
+    "tags": [
+      "AI Video",
+      "Marketing"
+    ],
+    "summary": "A showcase of cinematic AI video and digital marketing services.",
+    "description": "Visitors can watch original video series, explore marketing services and book a strategy call to discuss their own campaign.",
+    "details": {
+      "Audience": "Brands and marketing teams",
+      "Production": "Cinematic AI video",
+      "Marketing": "SEO, social media and performance marketing",
+      "Booking": "Strategy call"
+    },
+    "work": []
+  }
+]

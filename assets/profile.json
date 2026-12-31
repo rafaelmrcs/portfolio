@@ -1,0 +1,121 @@
+{
+  "about": {
+    "portrait": "assets/portrait.webp",
+    "location": "Davao, Philippines",
+    "paragraphs": [
+      "I like working on the parts of a website people use to get something done.",
+      "For parents using [SmallTalk](p2), I connected subscription payments to a service that texts them speech activities to try with their children. For homeowners using [RefinanceRadar](p12), I built a mortgage calculator into the page.",
+      "At handoff, I walk the team through the site and leave them with written instructions for updates."
+    ]
+  },
+  "tools": [
+    [
+      "Frontend",
+      "Interfaces and landing pages",
+      [
+        "HTML",
+        "CSS",
+        "JavaScript",
+        "React"
+      ]
+    ],
+    [
+      "Backend",
+      "Serverless flows and forms",
+      [
+        "Node.js",
+        "Supabase",
+        "APIs",
+        "Forms"
+      ]
+    ],
+    [
+      "CMS + SEO",
+      "Content management and technical SEO",
+      [
+        "WordPress",
+        "Webflow",
+        "Shopify",
+        "Ghost",
+        "Elementor",
+        "Metadata",
+        "Schema"
+      ]
+    ],
+    [
+      "CRM + Automation",
+      "GoHighLevel and integrations",
+      [
+        "Brevo",
+        "Twilio",
+        "Stripe",
+        "PayPal",
+        "Email flows",
+        "GoHighLevel (GHL)"
+      ]
+    ]
+  ],
+  "process": [
+    [
+      "Discovery",
+      "We define your goals and map the path from a first visit to an inquiry."
+    ],
+    [
+      "Design & development",
+      "I design the pages, build the site and connect your CRM and APIs."
+    ],
+    [
+      "Testing & launch",
+      "I check mobile layouts, search indexing, forms and automated follow-ups."
+    ],
+    [
+      "Handoff & support",
+      "You get a walkthrough, documentation and help with updates."
+    ]
+  ],
+  "services": [
+    [
+      "Full-stack development",
+      "Custom websites and web apps with React interfaces, Node.js APIs and Supabase databases."
+    ],
+    [
+      "CMS development",
+      "WordPress, Webflow and Shopify builds with reusable templates your team can update."
+    ],
+    [
+      "Technical SEO",
+      "Crawl and indexing fixes, structured data, internal links and page speed improvements."
+    ],
+    [
+      "GoHighLevel (GHL)",
+      "Funnels, forms and booking calendars connected to CRM pipelines and automated email or SMS follow-ups."
+    ]
+  ],
+  "quotes": [
+    [
+      "Curtis highlighted the quality of the design work on his WordPress site.",
+      "Curtis H.",
+      "WordPress design"
+    ],
+    [
+      "Michael highlighted SEO and GoHighLevel design work. NZIL recorded 2.54 million search impressions and 6,830 clicks over 12 months.",
+      "Michael B.",
+      "SEO & GoHighLevel"
+    ],
+    [
+      "Robyn liked how the new landing page introduced her business and its services.",
+      "Robyn M.",
+      "Landing page design"
+    ]
+  ],
+  "options": [
+    "Full-Stack Web Development",
+    "CMS Website Development",
+    "Landing Page Build",
+    "Technical & On-Page SEO",
+    "Website Maintenance",
+    "Integrations / Automation",
+    "GoHighLevel (GHL) Development & Automation",
+    "Combination of Services"
+  ]
+}

@@ -1,7 +1,5 @@
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 function sendJson(res, status, body) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
@@ -21,10 +19,12 @@ export default async function handler(req, res) {
     return sendJson(res, 400, { error: "Invalid JSON" });
   }
 
-  const name = (data?.name || "").trim();
-  const email = (data?.email || "").trim().replace(/(\r|\n)/g, "");
-  const service = (data?.service || "").trim();
-  const message = (data?.message || "").trim();
+  const field = (key) =>
+    typeof data?.[key] === "string" ? data[key].trim() : "";
+  const name = field("name");
+  const email = field("email");
+  const service = field("service");
+  const message = field("message");
 
   // honeypot (optional)
   if (data?.company) {
@@ -34,10 +34,23 @@ export default async function handler(req, res) {
   if (!name || !email || !service || !message) {
     return sendJson(res, 400, { error: "All fields are required." });
   }
+  if (
+    name.length > 100 ||
+    email.length > 250 ||
+    message.length > 5000 ||
+    service.length > 100 ||
+    /[\r\n]/.test(service) ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return sendJson(res, 400, { error: "Please check the form fields." });
+  }
 
   try {
-    await resend.emails.send({
-       from: "RM-Portfolio <onboarding@resend.dev>", // no domain verification needed
+    if (!process.env.RESEND_API_KEY || !process.env.TO_EMAIL)
+      return sendJson(res, 503, { error: "Email unavailable" });
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    const { error } = await resend.emails.send({
+      from: process.env.FROM_EMAIL || "RM-Portfolio <onboarding@resend.dev>",
       to: process.env.TO_EMAIL,
       replyTo: email,
       subject: `New Inquiry — ${service}`,
@@ -47,6 +60,7 @@ export default async function handler(req, res) {
         `Service: ${service}\n\n` +
         `Message:\n${message}\n`,
     });
+    if (error) throw error;
 
     return sendJson(res, 200, { ok: true });
   } catch (err) {

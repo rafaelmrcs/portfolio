@@ -1,7 +1,10 @@
 {
-  "name": "rm-portfolio-site",
+  "name": "cinematic-exhibition",
   "private": true,
   "type": "module",
+  "scripts": {
+    "start": "node preview.cjs"
+  },
   "dependencies": {
     "resend": "^4.0.0"
   }
