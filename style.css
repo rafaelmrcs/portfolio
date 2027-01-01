@@ -411,6 +411,15 @@ body:not(.classic) header {
 .path:first-child {
   height: 605svh;
 }
+/* Give touch momentum more room without intercepting native swipes. */
+@media (pointer: coarse) and (max-width: 1024px) {
+  .path {
+    height: 355svh;
+  }
+  .path:first-child {
+    height: 825svh;
+  }
+}
 #frames button {
   position: absolute;
   z-index: 2;
@@ -2125,4 +2134,14 @@ h3 {
   .cv-actions a:first-child {
     padding: 10px;
   }
+}
+
+.overview {
+  max-width: 740px;
+  margin: 100px auto;
+  padding: 0 6vw;
+}
+.overview a { text-decoration: underline; }
+@media (scripting: enabled) {
+  .overview { display: none; }
 }

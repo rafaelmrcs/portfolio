@@ -1,14 +1,17 @@
 ﻿const $ = (s) => document.querySelector(s);
 const all = (s) => [...document.querySelectorAll(s)];
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const touchScreen = matchMedia("(pointer: coarse) and (max-width: 1024px)");
+const coverSource = src => touchScreen.matches || innerWidth <= 760
+  ? src.replace("assets/", "assets/mobile-") : src;
 const classic =
+  location.pathname === "/portfolio" ||
   new URLSearchParams(location.search).get("view") === "portfolio";
 if (classic) {
   document.body.classList.add("classic");
-  document.title = "Rafael Mercado — Portfolio";
   $("header").classList.add("dark");
   $("#home").setAttribute("aria-label", "Back to top");
-  $(".switch").href = "./";
+  $(".switch").href = "/";
   $(".switch").textContent = "Exhibition";
   $(".switch").insertAdjacentHTML(
     "beforebegin",
@@ -63,6 +66,7 @@ const sections = [
   },
 ];
 const tour = [...projects, ...sections];
+const plainLabel = entry => entry?.id === "resume" || entry?.id === "contact";
 const caption = (i) =>
   tour[i].room || `Selected work  /  ${number(i)} of ${projects.length}`;
 const caseLink = (id, label) => {
@@ -72,19 +76,31 @@ const caseLink = (id, label) => {
     : `<button data-study="${i}" aria-haspopup="dialog">${label}</button>`;
 };
 const linkMark = classic ? "" : " ↗";
+function screenshot(p, loading = "lazy") {
+  const small = touchScreen.matches || innerWidth <= 760;
+  const source = small ? `srcset="assets/preview-${p.slug}.webp"` : "";
+  return `<img loading="${loading}" decoding="async" ${source} src="${p.preview}"
+    width="1440" height="${p.previewHeight ?? 1100}" alt="${p.alt}">`;
+}
+// A missing mobile derivative should still show the original website screenshot.
+document.addEventListener("error", event => {
+  const img = event.target;
+  if (img instanceof HTMLImageElement && img.srcset.startsWith("assets/preview-"))
+    img.removeAttribute("srcset");
+}, true);
 const special = {
   about: `
  <div class="author"><img src="${profile.about.portrait}" alt="Rafael Mercado" loading="lazy">
  <div><h2>About me</h2><span>Based in ${profile.about.location}.<br>Working remotely.</span></div></div>
  <div class="bio">${profile.about.paragraphs.map((text) => `<p>${text.replace(/\[([^\]]+)\]\(([\w-]+)\)/g, (_, label, id) => caseLink(id, label))}</p>`).join("")}
  <details class="tools"><summary>Tools I use</summary><dl>${profile.tools.map(([group, , tools]) => `<dt>${group}</dt><dd>${tools.join(", ")}</dd>`).join("")}</dl></details>
- <div class="links">${classic ? '<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé</a>' : '<button data-go="resume">Résumé →</button>'}<button data-go="contact">Contact me</button></div></div>
+ <div class="links">${classic ? '<a href="assets/resume.pdf" target="_blank" rel="noopener">Résumé</a>' : '<button data-go="resume">Résumé</button>'}<button data-go="contact">Contact me</button></div></div>
 `,
   resume: `<section class="cv-card" aria-labelledby="cv-title">
   <div class="cv-cover">
    <small>Rafael L. Mercado</small><h2 id="cv-title">Résumé</h2>
    <p>Full-stack development, technical SEO and GoHighLevel</p>
-   <div class="cv-actions"><a href="assets/resume.pdf" target="_blank" rel="noopener">View PDF ↗</a><a href="assets/resume.pdf" download="Rafael-Mercado-Resume.pdf">Download ↓</a></div>
+   <div class="cv-actions"><a href="assets/resume.pdf" target="_blank" rel="noopener">View PDF</a><a href="assets/resume.pdf" download="Rafael-Mercado-Resume.pdf">Download</a></div>
   </div>
   <div class="cv-history"><h3>Experience</h3>
    <ol>${profile.resume.roles.map(([company, role, dates]) => `<li><div>${role}<span>${company}</span></div><time>${dates}</time></li>`).join("")}</ol>
@@ -100,14 +116,14 @@ const special = {
  </div><div class="pages"><button aria-label="Previous testimonial">←</button><small></small><button aria-label="Next testimonial">→</button></div></div>`,
   contact: `<div class="copy"><small>Contact</small><h2>Let’s work <i>together</i></h2>
  <p>Tell me about your project and when you’d like to launch. I’ll reply within 24 hours.</p>
- <a class="email" href="mailto:rafaellmrcs@gmail.com">rafaellmrcs@gmail.com${linkMark}</a>
+ <a class="email" href="mailto:rafaellmrcs@gmail.com">rafaellmrcs@gmail.com</a>
  <span class="location">Asia/Davao · UTC+8</span>
- <div class="links"><a href="https://www.linkedin.com/in/rafael-mercado-5539b326b/">LinkedIn${linkMark}</a><a href="https://www.facebook.com/fraeel/">Facebook${linkMark}</a></div></div>
+ <div class="links"><a href="https://www.linkedin.com/in/rafael-mercado-5539b326b/">LinkedIn</a><a href="https://www.facebook.com/fraeel/">Facebook</a></div></div>
  <form class="side"><small>Project inquiry</small><div class="pair"><label>Name<input name="name" autocomplete="name" placeholder="Your name" maxlength="100" required></label>
  <label>Email<input type="email" name="email" placeholder="you@example.com" autocomplete="email" maxlength="250" required></label></div>
  <label>What do you need?<select required name="service"><option value="">Select a service</option>${profile.options.map((o) => `<option>${o}</option>`).join("")}</select></label>
  <label>Message<textarea name="message" placeholder="Project details and timeline" rows="3" maxlength="5000" required></textarea></label>
- <button>Send inquiry${linkMark}</button><p role="status"></p></form>`,
+ <button>Send inquiry</button><p role="status"></p></form>`,
 };
 function presentation(p, i) {
   if (special[p.id]) return special[p.id];
@@ -117,8 +133,8 @@ function presentation(p, i) {
  <p>${p.description}</p>
  ${p.work.length ? `<h4>My contribution</h4><p>${p.work.join(" ")}</p>` : ""}
  ${p.details.Outcome ? `<h4>Result</h4><p>${p.details.Outcome}</p>` : ""}
- <div class="links"><button data-study="${i}">Full case study</button><a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>
- </div><div class="side"><button class="shot" data-study="${i}"><img loading="lazy" decoding="async" src="${p.preview}" width="1440" height="${p.previewHeight ?? 1100}" alt="${p.alt}"></button>
+ <div class="links"><a href="/work/${p.slug}" data-study="${i}" aria-haspopup="dialog">Full case study</a><a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>
+ </div><div class="side"><button class="shot" data-study="${i}">${screenshot(p)}</button>
  <p class="caption">${p.details.Stack || p.title}</p></div>`;
 }
 const filters = `<div class="filters">${Object.entries({
@@ -140,11 +156,11 @@ function portfolioPage() {
     `<article id="${id}" tabindex="-1">${special[id]}</article>`;
   const work = projects
     .map(
-      (p, i) => `<button class="work" data-study="${i}" aria-haspopup="dialog">
- <span class="preview"><img loading="${i < 2 ? "eager" : "lazy"}" decoding="async" src="${p.preview}" width="1440" height="${p.previewHeight ?? 1100}" alt="${p.alt}"></span>
+      (p, i) => `<a href="/work/${p.slug}" class="work" data-study="${i}" aria-haspopup="dialog">
+ <span class="preview">${screenshot(p, i < 2 ? "eager" : "lazy")}</span>
  <span class="work-title">${p.label}</span>
  <span class="tags">${p.tags.join(" · ")}</span>
- <span class="summary">${p.summary}</span></button>`,
+ <span class="summary">${p.summary}</span></a>`,
     )
     .join("");
   return `<section class="masthead" id="top">
@@ -176,7 +192,7 @@ $("#chapters").innerHTML = classic
       .map(
         (p, i) => `<div class="path" aria-hidden="true"></div>
  <div class="stop"><article id="${p.id}" tabindex="-1">${presentation(p, i)}
- <button class="next" data-next="${i + 1}">${tour[i + 1] ? "Next · " + tour[i + 1].label + " ↓" : "Back to entrance ↑"}</button></article></div>`,
+ <button class="next" data-next="${i + 1}">${tour[i + 1] ? "Next · " + tour[i + 1].label + (plainLabel(p) || plainLabel(tour[i + 1]) ? "" : " ↓") : "Back to entrance"}</button></article></div>`,
       )
       .join("");
 function setupPortfolio() {
@@ -198,7 +214,7 @@ function setupPortfolio() {
     image.alt = "";
     image.fetchPriority = "high";
     image.style.objectPosition = (p.focusX ?? 0.5) * 100 + "% center";
-    image.src = p.photo;
+    image.src = coverSource(p.photo);
     try {
       await image.decode();
     } catch {
@@ -286,8 +302,20 @@ function study(i) {
  ${Object.entries(p.details)
    .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
    .join("")}</dl>
- <a class="link" href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a>`,
+ <div class="links"><a href="/work/${p.slug}">Open project page</a>
+ <button data-copy-link aria-live="polite">Copy project link</button>
+ <a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>`,
   );
+  const copy = details.querySelector("[data-copy-link]");
+  const url = new URL("/work/" + p.slug, $('link[rel="canonical"]').href).href;
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      copy.textContent = "Link copied";
+    } catch {
+      window.prompt("Copy this project link", url);
+    }
+  };
 }
 $("#menu").onclick = () => {
   open(
@@ -302,7 +330,11 @@ modal.onclick = (e) => {
   if (e.target === modal && !modal.matches(":hover")) modal.close();
 };
 document.addEventListener("click", (e) => {
-  const btn = e.target.closest("button");
+  const btn = e.target.closest("button, a[data-study]");
+  if (btn?.matches("a")) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+  }
   if (!btn) return;
   const d = btn.dataset;
   if (d.study != null) study(+d.study);
@@ -376,7 +408,7 @@ $("form").onsubmit = async (e) => {
     form.reset();
   } catch {
     status.innerHTML =
-      `Delivery unavailable. <a>Open this inquiry in your email app${linkMark}</a>`;
+      `Delivery unavailable. <a>Open this inquiry in your email app</a>`;
     status.querySelector("a").href =
       "mailto:rafaellmrcs@gmail.com?subject=" +
       encodeURIComponent(data.service) +
@@ -424,6 +456,7 @@ function startExhibition() {
   const packets = new Map(),
     cache = new Map(),
     pending = new Set(),
+    badFrames = new Set(),
     failed = new Set();
   let current = 0,
     shown = -1,
@@ -437,12 +470,12 @@ function startExhibition() {
   let phone = portrait.matches, generation = 0;
   const end = track.length - 1,
     group = 12;
-  function packet(index) {
+  function packet(index, retry = false) {
     if (
       packets.has(index) ||
       index < 0 ||
       index > Math.floor(end / group) ||
-      failed.has(index)
+      (failed.has(index) && !retry)
     )
       return;
     packets.set(index, null);
@@ -467,16 +500,24 @@ function startExhibition() {
           cursor += size;
         }
         packets.set(index, parts);
+        if (failed.delete(index) && !failed.size) $("#notice").textContent = "";
         schedule();
       })
       .catch(() => {
         if (version !== generation) return;
+        packets.delete(index);
         failed.add(index);
-        $("#notice").textContent = "Connection interrupted · Refresh to retry";
+        if (!retry) {
+          setTimeout(() => {
+            if (version === generation && failed.has(index)) packet(index, true);
+          }, 1000);
+        } else if (Math.floor(current / group) === index) {
+          $("#notice").textContent = "Connection interrupted · Refresh to retry";
+        }
       });
   }
   function decode(index) {
-    if (index < 0 || index > end || cache.has(index) || pending.has(index))
+    if (index < 0 || index > end || cache.has(index) || pending.has(index) || badFrames.has(index))
       return;
     const blob = packets.get(Math.floor(index / group))?.[index % group];
     if (!blob) return;
@@ -500,7 +541,8 @@ function startExhibition() {
       })
       .catch(() => {
         if (version !== generation) return;
-        $("#notice").textContent = "Frame unavailable";
+        // A corrupt frame must not trigger an endless decode loop.
+        badFrames.add(index);
       })
       .finally(() => {
         if (version !== generation) return;
@@ -529,17 +571,33 @@ function startExhibition() {
   const smooth = (v) => cl(v) ** 2 * (3 - 2 * cl(v));
   const mix = (a, b, t) => a + (b - a) * t;
   const images = new Map();
-  function image(src) {
+  const previews = new Map(projects.map(p => [p.photo, p.preview]));
+  function image(src, priority = "auto") {
     if (!images.has(src)) {
       const img = new Image();
       img.decoding = "async";
+      img.fetchPriority = priority;
       img.onload = schedule;
-      img.src = src;
+      const sources = [...new Set([coverSource(src), src, previews.get(src)].filter(Boolean))];
+      img.onerror = () => {
+        if (images.get(src) !== img) return;
+        if (sources.length) img.src = sources.shift();
+        else schedule();
+      };
       images.set(src, img);
+      img.src = sources.shift();
     }
     const img = images.get(src);
-    return img.naturalWidth ? img : null;
+    if (priority === "high" && img.fetchPriority !== "high") img.fetchPriority = "high";
+    return img.complete && img.naturalWidth ? img : null;
   }
+  window.addEventListener("online", () => {
+    failed.clear();
+    $("#notice").textContent = "";
+    for (const [src, img] of images)
+      if (img.complete && !img.naturalWidth) images.delete(src);
+    schedule();
+  });
   const hits = Array.from({ length: 3 }, () => {
     const el = document.createElement("button");
     el.hidden = true;
@@ -560,6 +618,7 @@ function startExhibition() {
       generation++;
       for (const bitmap of cache.values()) bitmap.close();
       cache.clear();
+      badFrames.clear();
       packets.clear();
       pending.clear();
       failed.clear();
@@ -658,15 +717,20 @@ function startExhibition() {
     const [from, to] = segment(i, part);
     anchor = { index: i, part, progress: cl((y - from) / Math.max(1, to - from)) };
     const delta = y - pos;
+    const touch = touchScreen.matches;
+    const limit = height * (touch ? 0.12 : 0.28);
     pos =
-      reduce.matches || phone || i !== scene || Math.abs(delta) < 0.3
+      reduce.matches || i !== scene || Math.abs(delta) < 0.3
         ? y
-        : y - cl(delta, -height * 0.28, height * 0.28) * Math.exp(-dt / 91);
+        : y - cl(delta, -limit, limit) * Math.exp(-dt / (touch ? 62 : 91));
     if (pos !== y) schedule();
     if (i !== scene) {
       scene = i;
       $("#discover small").textContent = caption(i);
-      $("#discover span").textContent = tour[i].label;
+      $("#discover span").textContent = tour[i].label + (plainLabel(tour[i]) ? "" : " ↓");
+      image(tour[i].photo, "high");
+      const shot = pages[i].querySelector(".shot img");
+      if (shot) shot.loading = "eager";
       $("#cover small").textContent = caption(i);
       $("#cover h2").textContent = tour[i].label;
       $("#view").innerHTML =
@@ -674,7 +738,7 @@ function startExhibition() {
           ? "View résumé"
           : tour[i].room
             ? "Explore"
-            : "View project") + " <span>↓</span>";
+            : "View project") + (plainLabel(tour[i]) ? "" : " <span>↓</span>");
     }
     const start = offsets[i] + (i ? 0 : filmDistance);
     const t = cl(
@@ -706,10 +770,10 @@ function startExhibition() {
       "--shade",
       0.28 + 0.72 * Math.max(title, intro, discovery * 0.65),
     );
-    // Behind a fully opaque page the camera is invisible. Warm the next wall instead.
+    // Warm both neighbors while the reader is on the project page.
     if (paper === 1) {
-      for (const k of [i - 1, i, i + 1])
-        if (tour[k]) image(tour[k].photo);
+      for (const k of [i - 1, i + 1])
+        if (tour[k]) image(tour[k].photo, "low");
       return;
     }
     const frame = approach * end;
@@ -821,10 +885,8 @@ function startExhibition() {
     // Keep the adjacent prints available when reversing across a wall boundary.
     for (let k = base - 3; k < base + 6; k++)
       if (tour[k]) keep.add(tour[k].photo);
-    if (t > 0.48 && tour[base + 3]) {
-      keep.add(tour[base + 3].photo);
-      image(tour[base + 3].photo);
-    }
+    if (slot === 2 && tour[i + 1]) image(tour[i + 1].photo, "low");
+    if (slot === 0 && tour[i - 1]) image(tour[i - 1].photo, "low");
     for (const key of images.keys()) if (!keep.has(key)) images.delete(key);
   }
   layout();

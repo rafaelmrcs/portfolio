@@ -1,6 +1,10 @@
 ﻿const { createServer } = require("node:http");
 const { readFile } = require("node:fs/promises");
+const built = import("./build.js");
 const mime = {
+  jpg: "image/jpeg",
+  txt: "text/plain",
+  xml: "application/xml",
   html: "text/html;charset=utf-8",
   js: "text/javascript",
   css: "text/css",
@@ -46,14 +50,20 @@ createServer(async (req, res) => {
   try {
     const path = new URL(req.url, "http://localhost").pathname;
     if (path === "/api/contact") return forwardInquiry(req, res);
-    const file = path === "/" ? "index.html" : path.slice(1);
+    await built;
+    const view = new URL(req.url, "http://localhost").searchParams.get("view");
+    if (path === "/" && view === "portfolio")
+      return res.writeHead(301, { Location: "/portfolio" }).end();
+    const file = path === "/" ? "index.html"
+      : /^\/(portfolio|work\/[a-z0-9-]+)$/.test(path) ? path.slice(1) + ".html"
+      : path.slice(1);
     if (
-      !/^(index\.html|app\.js|style\.css|projects\.json|(assets|film)\/[\w.-]+)$/.test(
+      !/^(index\.html|portfolio\.html|case\.css|robots\.txt|sitemap\.xml|work\/[a-z0-9-]+\.html|share\/[a-z0-9-]+\.jpg|app\.js|style\.css|projects\.json|(assets|film)\/[\w.-]+)$/.test(
         file,
       )
     )
       throw Error();
-    const bytes = await readFile(__dirname + "/" + file);
+    const bytes = await readFile(__dirname + "/dist/" + file);
     res.setHeader(
       "Content-Type",
       mime[file.split(".").pop()] || "application/octet-stream",

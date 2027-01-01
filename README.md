@@ -1,6 +1,12 @@
 ﻿# Concept 06 — The Cinematic Exhibition
 
-Run `node preview.cjs` with Node 22 in this folder and open [the local tour](http://127.0.0.1:4175/). The JSON and camera frames need an HTTP server. Both local views forward contact submissions to the live API at www.workwithraf.fyi. Valid submissions send real inquiries. The form offers an email draft if delivery fails.
+With Node 22, run `npm ci` once, then `node preview.cjs` and open [the local tour](http://127.0.0.1:4175/). Restart the preview after edits to regenerate pages and images. Both local views forward contact submissions to the live API at www.workwithraf.fyi. Valid submissions send real inquiries. The form offers an email draft if delivery fails.
+
+## Sharing and search
+
+The build creates a page at `/work/<slug>` for each project, along with a social preview, structured data, and a sitemap entry. By default the slug comes from the label. Set a project's optional `slug` field to keep its existing URL when renaming it. Use lowercase letters, digits and hyphens. The copy button always uses the public domain, including in local preview.
+
+After publication, submit `https://www.workwithraf.fyi/sitemap.xml` in Google Search Console. Edit the source files rather than the generated files in `dist/`.
 
 ## Editing the tour
 
@@ -10,7 +16,7 @@ Edit assets/profile.json for skills, process, services, testimonials and form op
 
 ## Hosting
 
-Use the folder containing api/contact.js as the Vercel project root. No frontend build is required. The contact function uses the resend dependency. Set RESEND_API_KEY and TO_EMAIL on Vercel and set FROM_EMAIL to a sender authorized for your domain. Test a real submission after deployment.
+Use the folder containing api/contact.js as the Vercel project root. The build settings in vercel.json run `node build.js` and serve `dist/`. The contact function uses the resend dependency. Set RESEND_API_KEY and TO_EMAIL on Vercel and set FROM_EMAIL to a sender authorized for your domain. Test a real submission after deployment.
 
 ## Media
 
