@@ -49,7 +49,11 @@ function structuredData(url, title, description, image, project) {
     page.mainEntity = {
       "@type": "CreativeWork", "@id": url + "#case-study",
       name: project.title, url, author, description, image, keywords: project.tags,
-      about: { "@type": "WebSite", name: project.label, url: project.url }
+      about: project.appStore ? {
+        "@type": "MobileApplication", name: project.label, url: project.url,
+        downloadUrl: project.appStore, operatingSystem: ["iOS", "iPadOS"],
+        screenshot: origin + "/" + project.preview
+      } : { "@type": "WebSite", name: project.label, url: project.url }
     };
   } else {
     page.mainEntity = {
@@ -117,7 +121,9 @@ ${head}
 <main><div class="hero"><div>
 <small>${p.tags.map(esc).join(" · ")}</small>
 <h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>
-<a href="${esc(p.url)}">Visit website ↗</a></div>
+<div class="project-links">
+${p.appStore ? `<a href="${esc(p.appStore)}">View on App Store ↗</a>` : ""}
+<a href="${esc(p.url)}">Visit website ↗</a></div></div>
 <img src="/${esc(p.preview)}" alt="${esc(p.alt)}"></div>
 <section><h2>Project overview</h2><p>${esc(p.description)}</p>
 ${p.work.length ? `<h2>My contribution</h2><p>${esc(p.work.join(" "))}</p>` : ""}

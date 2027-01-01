@@ -16,6 +16,7 @@ a:hover { text-decoration-color: currentColor; }
 nav { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: 24px 0; }
 nav:last-child { border-top: 1px solid #d7c6ad; }
 nav a:last-child { text-align: right; }
+.project-links { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);

@@ -93,6 +93,32 @@
     ]
   },
   {
+    "id": "p18",
+    "slug": "project-apex-fitness",
+    "label": "Project Apex Fitness",
+    "title": "Project Apex Fitness App Development",
+    "photo": "assets/apex-gym.webp",
+    "preview": "assets/apex-app.webp",
+    "previewHeight": 900,
+    "alt": "Project Apex Fitness on iPhone showing the member dashboard, sign-in and QR check-in",
+    "url": "https://www.projectapex.ph/",
+    "appStore": "https://apps.apple.com/ph/app/project-apex-fitness/id6817179684",
+    "featured": true,
+    "categories": ["apps"],
+    "tags": ["Mobile app development", "iPhone & iPad"],
+    "summary": "I helped develop the Project Apex Fitness app for iPhone and iPad. Members can book classes, manage their membership and check in with a QR code.",
+    "description": "Project Apex members can reserve a class or a recovery session before they leave home. At the gym, they open their digital membership card and show a QR code at the front desk.",
+    "work": [
+      "I contributed to the development of the mobile app, with a focus on the experience for gym members."
+    ],
+    "details": {
+      "Platform": "iPhone and iPad",
+      "Member tools": "Class and recovery bookings, membership payments and QR check-in",
+      "Coach tools": "Class schedules, rosters and booking requests",
+      "Outcome": "Project Apex Fitness is available on the Philippine App Store."
+    }
+  },
+  {
     "id": "p9",
     "label": "NZIL",
     "title": "NZIL Webflow SEO Support",

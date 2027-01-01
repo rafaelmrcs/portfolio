@@ -76,6 +76,13 @@ const caseLink = (id, label) => {
     : `<button data-study="${i}" aria-haspopup="dialog">${label}</button>`;
 };
 const linkMark = classic ? "" : " ↗";
+function projectLinks(p) {
+  const links = [[p.url, "Visit website"]];
+  if (p.appStore) links.unshift([p.appStore, "View on App Store"]);
+  return links.map(([url, label]) =>
+    `<a href="${url}" target="_blank" rel="noopener">${label}${linkMark}</a>`
+  ).join("");
+}
 function screenshot(p, loading = "lazy") {
   const small = touchScreen.matches || innerWidth <= 760;
   const source = small ? `srcset="assets/preview-${p.slug}.webp"` : "";
@@ -133,7 +140,7 @@ function presentation(p, i) {
  <p>${p.description}</p>
  ${p.work.length ? `<h4>My contribution</h4><p>${p.work.join(" ")}</p>` : ""}
  ${p.details.Outcome ? `<h4>Result</h4><p>${p.details.Outcome}</p>` : ""}
- <div class="links"><a href="/work/${p.slug}" data-study="${i}" aria-haspopup="dialog">Full case study</a><a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>
+ <div class="links"><a href="/work/${p.slug}" data-study="${i}" aria-haspopup="dialog">Full case study</a>${projectLinks(p)}</div>
  </div><div class="side"><button class="shot" data-study="${i}">${screenshot(p)}</button>
  <p class="caption">${p.details.Stack || p.title}</p></div>`;
 }
@@ -304,7 +311,7 @@ function study(i) {
    .join("")}</dl>
  <div class="links"><a href="/work/${p.slug}">Open project page</a>
  <button data-copy-link aria-live="polite">Copy project link</button>
- <a href="${p.url}" target="_blank" rel="noopener">Visit website${linkMark}</a></div>`,
+ ${projectLinks(p)}</div>`,
   );
   const copy = details.querySelector("[data-copy-link]");
   const url = new URL("/work/" + p.slug, $('link[rel="canonical"]').href).href;
