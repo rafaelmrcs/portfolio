@@ -4,20 +4,8 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)");
 const touchScreen = matchMedia("(pointer: coarse) and (max-width: 1024px)");
 const coverSource = src => touchScreen.matches || innerWidth <= 760
   ? src.replace("assets/", "assets/mobile-") : src;
-const classic =
-  location.pathname === "/portfolio" ||
-  new URLSearchParams(location.search).get("view") === "portfolio";
-if (classic) {
-  document.body.classList.add("classic");
-  $("header").classList.add("dark");
-  $("#home").setAttribute("aria-label", "Back to top");
-  $(".switch").href = "/";
-  $(".switch").textContent = "Exhibition";
-  $(".switch").insertAdjacentHTML(
-    "beforebegin",
-    '<div class="shortcuts"><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#testimonials">Client notes</a><a href="#contact">Contact</a></div>',
-  );
-} else {
+const classic = document.body.classList.contains("classic");
+if (!classic) {
   $("#museum").replaceWith($("#museum").content);
 }
 const load = async (url) => (await fetch(url)).json();
@@ -211,12 +199,21 @@ function setupPortfolio() {
   const frame = $(".feature-image"),
     name = $(".feature-name");
   let current = 0, request = 0;
+  function setCaption(i) {
+    name.dataset.study = frame.dataset.study = i;
+    name.textContent = projects[i].label;
+    frame.setAttribute("aria-label", "Open " + projects[i].label + " case study");
+    $(".feature-controls span").textContent =
+      number(current) + " / " + number(featured.length - 1);
+  }
   async function move(step) {
     const ticket = ++request;
     current = (current + step + featured.length) % featured.length;
     const i = featured[current],
       p = projects[i];
-    // Commit the image, caption and click target together, even on slow swipes.
+    // Reserve the first caption's space before the cover arrives. On swipes,
+    // keep the previous caption until its replacement image is ready.
+    if (ticket === 1) setCaption(i);
     const image = new Image();
     image.alt = "";
     image.fetchPriority = "high";
@@ -232,11 +229,7 @@ function setupPortfolio() {
     }
     if (ticket !== request) return;
     frame.replaceChildren(image);
-    name.dataset.study = frame.dataset.study = i;
-    name.textContent = p.label;
-    frame.setAttribute("aria-label", "Open " + p.label + " case study");
-    $(".feature-controls span").textContent =
-      number(current) + " / " + number(featured.length - 1);
+    if (ticket !== 1) setCaption(i);
   }
   gallery.hidden = !featured.length;
   $(".feature-controls").hidden = featured.length < 2;

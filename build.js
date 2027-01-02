@@ -149,13 +149,28 @@ for (const src of covers) {
     .webp({quality: 73}).toFile("dist/" + src.replace("assets/", "assets/mobile-"));
 }
 await save("projects.json", JSON.stringify(projects));
+// Deliver both faces with the one-page stylesheet so the first layout already
+// has the final glyph widths. The exhibition keeps its separate font requests.
+let portfolioCSS = await read("style.css");
+for (const style of ["normal", "italic"]) {
+  const file = `assets/eb-garamond-latin-wght-${style}.woff2`;
+  const font = await readFile(file, "base64");
+  portfolioCSS = portfolioCSS.replace(`url(${file})`, `url(data:font/woff2;base64,${font}) format("woff2")`);
+}
+await save("assets/portfolio.css", portfolioCSS.replaceAll("font-display: swap", "font-display: optional"));
 for (const [file, path, title, description] of [
   ["index.html", "/", "Rafael Mercado | Full-Stack Developer, SEO & GoHighLevel", "Explore Rafael Mercado’s interactive exhibition of websites, web apps, technical SEO projects and GoHighLevel automations from Davao, Philippines."],
   ["portfolio.html", "/portfolio", "Web Development & SEO Portfolio | Rafael Mercado", "Browse Rafael Mercado’s case studies, services and client notes. See work in WordPress, Webflow, full-stack development, technical SEO and GoHighLevel."]
 ]) {
   const page = template.replace("<!-- metadata -->", () => metadata(path,title,description))
     .replace("<!-- overview -->", () => overview);
-  await save(file, path === "/" ? page : page.replace('href="/portfolio">One-page portfolio', 'href="/">Exhibition'));
+  await save(file, path === "/" ? page : page
+    .replace(/<link\s+rel="preload"[^>]+>/, "")
+    .replace('href="style.css"', 'href="/assets/portfolio.css"')
+    .replace("<body>", '<body class="classic">')
+    .replace("<header>", '<header class="dark">')
+    .replace("Back to entrance", "Back to top")
+    .replace('<a class="switch" href="/portfolio">One-page portfolio', `<div class="shortcuts"><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#testimonials">Client notes</a><a href="#contact">Contact</a></div><a class="switch" href="/">Exhibition`));
 }
 for (const [i,p] of projects.entries()) {
   await sharp(p.preview).resize({width: 864, withoutEnlargement: true})
