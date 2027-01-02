@@ -9,10 +9,22 @@ if (!classic) {
   $("#museum").replaceWith($("#museum").content);
 }
 const load = async (url) => (await fetch(url)).json();
-const [projects, profile, track] = await Promise.all([
+async function loadPrints() {
+  const prints = new Map();
+  const sources = JSON.parse($("#prints")?.textContent || "{}");
+  await Promise.allSettled(Object.entries(sources).map(async ([src, data]) => {
+    const img = new Image();
+    img.src = data;
+    await img.decode();
+    prints.set(src, img);
+  }));
+  return prints;
+}
+const [projects, profile, track, prints] = await Promise.all([
   load("projects.json"),
   load("assets/profile.json"),
   classic ? null : load("film/track.json"),
+  classic ? null : loadPrints(),
 ]);
 const modal = $("dialog"),
   details = $("#details");
@@ -432,6 +444,13 @@ if (classic && location.hash) {
   if (location.hash) document.fonts.ready.then(followExhibit);
 }
 function startExhibition() {
+  for (const img of all(".shot img, .author img")) {
+    const print = prints.get(img.getAttribute("src"));
+    if (!print || (img.complete && img.naturalWidth)) continue;
+    const holder = img.closest(".shot") || img;
+    holder.style.backgroundImage = `url("${print.src}")`;
+    img.addEventListener("load", () => holder.style.removeProperty("background-image"), { once: true });
+  }
   function jump(i, animate = false) {
     if (!tour[i]) return travel(0, false);
     if (animate && !reduce.matches)
@@ -589,7 +608,7 @@ function startExhibition() {
     }
     const img = images.get(src);
     if (priority === "high" && img.fetchPriority !== "high") img.fetchPriority = "high";
-    return img.complete && img.naturalWidth ? img : null;
+    return img.complete && img.naturalWidth ? img : prints.get(src);
   }
   window.addEventListener("online", () => {
     failed.clear();
@@ -772,6 +791,7 @@ function startExhibition() {
     );
     // Warm both neighbors while the reader is on the project page.
     if (paper === 1) {
+      stage.classList.add("ready");
       for (const k of [i - 1, i + 1])
         if (tour[k]) image(tour[k].photo, "low");
       return;
@@ -786,10 +806,11 @@ function startExhibition() {
       idx = -1;
       for (const k of cache.keys())
         if (idx === -1 || Math.abs(frame - k) < Math.abs(frame - idx)) idx = k;
-      if (idx >= 0) background = cache.get(idx);
+      if (idx >= 0 && (frame > 0 || idx === 0)) background = cache.get(idx);
       else {
         idx = 0;
         background = $("picture img");
+        if (background.complete && !background.naturalWidth) return;
       }
     }
     shown = idx;
@@ -832,9 +853,8 @@ function startExhibition() {
       height - 540 * scale,
       0,
     );
-    if (zoom < 1 || !images.get(tour[i].photo)?.naturalWidth)
+    if (zoom < 1 || !image(tour[i].photo))
       ctx.drawImage(background, x, y0, span * scale, 540 * scale);
-    canvas.style.opacity = 1;
     const keep = new Set(["assets/end.webp"]);
     rects.forEach(([a, c, d, e], j) => {
       const k = base + j,
@@ -849,19 +869,22 @@ function startExhibition() {
       let X = x + (a - left) * scale,
         Y = y0 + c * scale;
       if (X >= width || X + w < 0 || Y >= height || Y + h < 0) return;
+      if (!photo) return;
       ctx.fillStyle = "#161313";
       ctx.fillRect(X, Y, w, h);
-      if (!photo) return;
       X += w * 0.029;
       Y += h * 0.017;
       w *= 0.942;
       h *= 0.966;
+      // Use one crop throughout. Rounding in resized images can otherwise
+      // move a focal point by several pixels at full zoom.
+      const geometry = prints.get(p.photo) || photo;
       const fit = Math.max(
-        Math.min(w, width) / photo.width,
-        Math.min(h, height) / photo.height,
+        Math.min(w, width) / geometry.width,
+        Math.min(h, height) / geometry.height,
       );
-      const dw = photo.width * fit,
-        dh = photo.height * fit;
+      const dw = geometry.width * fit,
+        dh = geometry.height * fit;
       ctx.save();
       ctx.beginPath();
       ctx.rect(X, Y, w, h);
@@ -885,9 +908,12 @@ function startExhibition() {
     // Keep the adjacent prints available when reversing across a wall boundary.
     for (let k = base - 3; k < base + 6; k++)
       if (tour[k]) keep.add(tour[k].photo);
-    if (slot === 2 && tour[i + 1]) image(tour[i + 1].photo, "low");
-    if (slot === 0 && tour[i - 1]) image(tour[i - 1].photo, "low");
+    if (slot === 2 || (slot === 0 && i > 0)) {
+      const adjacent = slot === 2 ? base + 3 : base - 3;
+      for (const p of tour.slice(adjacent, adjacent + 3)) image(p.photo, "low");
+    }
     for (const key of images.keys()) if (!keep.has(key)) images.delete(key);
+    stage.classList.add("ready");
   }
   layout();
 

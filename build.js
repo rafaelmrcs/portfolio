@@ -143,6 +143,14 @@ const covers = new Set([
   ...projects.map(p => p.photo), "assets/study.webp", "assets/resume-library.webp",
   "assets/books.webp", "assets/writing.webp", "assets/desk.webp", "assets/end.webp"
 ]);
+// Bundle low-resolution copies in the exhibition only, including direct jumps.
+const prints = {};
+for (const src of [...covers, ...projects.map(p => p.preview), profile.about.portrait]) {
+  const width = src === "assets/end.webp" ? 720 : covers.has(src) ? 224 : 144;
+  const bytes = await sharp(src).resize({width, withoutEnlargement: true})
+    .webp({quality: 48}).toBuffer();
+  prints[src] = "data:image/webp;base64," + bytes.toString("base64");
+}
 for (const src of covers) {
   const width = src === "assets/end.webp" ? 1920 : 1440;
   await sharp(src).resize({width, height: 1200, fit: "inside", withoutEnlargement: true})
@@ -164,7 +172,12 @@ for (const [file, path, title, description] of [
 ]) {
   const page = template.replace("<!-- metadata -->", () => metadata(path,title,description))
     .replace("<!-- overview -->", () => overview);
-  await save(file, path === "/" ? page : page
+  await save(file, path === "/" ? page
+    .replace("</body>", () => `<script type="application/json" id="prints">${JSON.stringify(prints).replaceAll("<", "\\u003c")}</script></body>`)
+    .replace("<!-- exhibition preload -->", `
+    <link rel="preload" href="/film/phone.webp" as="image" media="(max-aspect-ratio: 74/100)">
+    <link rel="preload" href="/film/wide.webp" as="image" media="not all and (max-aspect-ratio: 74/100)">
+    <link rel="preload" href="/assets/eb-garamond-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin>`) : page
     .replace(/<link\s+rel="preload"[^>]+>/, "")
     .replace('href="style.css"', 'href="/assets/portfolio.css"')
     .replace("<body>", '<body class="classic">')

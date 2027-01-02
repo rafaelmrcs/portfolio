@@ -52,11 +52,16 @@ picture img,
   object-fit: cover;
   pointer-events: none;
 }
-picture img {
-  transform: scale(1.09);
+/* The poster is a canvas source. Never show a separately cropped raw frame. */
+.stage picture,
+.stage:not(.ready) {
+  visibility: hidden;
 }
-canvas {
-  opacity: 0;
+.stop .shot,
+.stop .author img {
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
 }
 .stage:before {
   content: "";
@@ -1293,7 +1298,7 @@ h3 {
 
 /* Entrance and view switch */
 @media (prefers-reduced-motion: no-preference) {
-  .stage {
+  .stage.ready {
     animation: entrance 0.85s ease-out both;
   }
   @keyframes entrance {
